@@ -16,7 +16,7 @@ jobs:
           H=$(find aml -name amlmod.h | head -n 1)
           test -n "$H" || { echo "No se encontro amlmod.h"; exit 1; }
           mkdir -p include/mod
-          cp "$(dirname "$H")"/*.h include/mod/
+          cp -r "$(dirname "$H")"/. include/mod/
 
       - name: Compilar (32 y 64 bits)
         run: $ANDROID_NDK_HOME/ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk NDK_APPLICATION_MK=Application.mk
