@@ -1,0 +1,28 @@
+name: Compilar mod
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bajar las cabeceras de AML
+        run: |
+          git clone --depth 1 https://github.com/RusJJ/AndroidModLoader aml
+          H=$(find aml -name amlmod.h | head -n 1)
+          test -n "$H" || { echo "No se encontro amlmod.h"; exit 1; }
+          mkdir -p include/mod
+          cp "$(dirname "$H")"/*.h include/mod/
+
+      - name: Compilar (32 y 64 bits)
+        run: $ANDROID_NDK_HOME/ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk NDK_APPLICATION_MK=Application.mk
+
+      - name: Guardar los .so
+        uses: actions/upload-artifact@v4
+        with:
+          name: HudRadar-so
+          path: libs/
